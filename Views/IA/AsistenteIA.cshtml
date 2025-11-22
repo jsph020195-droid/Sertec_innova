@@ -1,0 +1,545 @@
+﻿@{
+    ViewData["Title"] = "Asistente IA";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="fas fa-robot text-primary"></i> Asistente IA de Ventas
+    </h1>
+</div>
+
+<div class="row">
+    <!-- Chat Principal -->
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-success d-flex align-items-center justify-content-center mr-3" style="width: 40px; height: 40px;">
+                        <i class="fas fa-robot text-white"></i>
+                    </div>
+                    <div>
+                        <h6 class="m-0 font-weight-bold text-white">Asistente SERTEC INNOVA</h6>
+                        <small class="text-white-50"><i class="fas fa-circle text-success" style="font-size: 8px;"></i> En línea</small>
+                    </div>
+                </div>
+                <button class="btn btn-light btn-sm" onclick="limpiarChat()">
+                    <i class="fas fa-trash-alt"></i> Limpiar
+                </button>
+            </div>
+
+            <div class="card-body">
+                <!-- Área de mensajes -->
+                <div id="chat-messages" class="border rounded p-3 mb-3" style="height: 450px; overflow-y: auto; background-color: #f8f9fc;">
+                    <!-- Mensaje de bienvenida -->
+                    <div class="text-center py-5" id="welcome-message">
+                        <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="fas fa-robot fa-2x text-white"></i>
+                        </div>
+                        <h5 class="text-gray-800">¡Hola! Soy tu asistente de ventas con IA</h5>
+                        <p class="text-gray-600 mb-4">Puedo ayudarte a analizar ventas, generar descripciones de productos, sugerir estrategias y mucho más.</p>
+
+                        <div class="row justify-content-center">
+                            <div class="col-auto">
+                                <button class="btn btn-outline-primary m-1" onclick="enviarSugerencia('¿Cómo van las ventas de este mes?')">
+                                    <i class="fas fa-chart-line"></i> ¿Cómo van las ventas?
+                                </button>
+                            </div>
+                            <div class="col-auto">
+                                <button class="btn btn-outline-success m-1" onclick="enviarSugerencia('Dame recomendaciones para aumentar las ventas')">
+                                    <i class="fas fa-lightbulb"></i> Recomendaciones
+                                </button>
+                            </div>
+                            <div class="col-auto">
+                                <button class="btn btn-outline-info m-1" onclick="enviarSugerencia('¿Qué productos debería promocionar?')">
+                                    <i class="fas fa-tags"></i> Productos a promocionar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input de mensaje -->
+                <div class="input-group">
+                    <input type="text" id="input-mensaje" class="form-control" placeholder="Escribe tu mensaje aquí..." autocomplete="off" style="border-radius: 25px 0 0 25px; padding-left: 20px;">
+                    <div class="input-group-append">
+                        <button class="btn btn-primary" id="btn-enviar" onclick="enviarMensaje()" style="border-radius: 0 25px 25px 0; padding: 0 25px;">
+                            <i class="fas fa-paper-plane"></i> Enviar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel Lateral -->
+    <div class="col-lg-4">
+        <!-- Acciones Rápidas -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 bg-gradient-success">
+                <h6 class="m-0 font-weight-bold text-white">
+                    <i class="fas fa-bolt"></i> Acciones Rápidas
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary btn-block text-left mb-2" onclick="analizarVentasMes()">
+                        <i class="fas fa-chart-bar mr-2"></i> Analizar Ventas del Mes
+                    </button>
+                    <button class="btn btn-outline-success btn-block text-left mb-2" onclick="mostrarModalDescripcion()">
+                        <i class="fas fa-edit mr-2"></i> Generar Descripción de Producto
+                    </button>
+                    <button class="btn btn-outline-info btn-block text-left mb-2" onclick="mostrarModalSugerencias()">
+                        <i class="fas fa-lightbulb mr-2"></i> Sugerir Productos Complementarios
+                    </button>
+                    <button class="btn btn-outline-warning btn-block text-left mb-2" onclick="resumenDashboard()">
+                        <i class="fas fa-tachometer-alt mr-2"></i> Resumen del Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ejemplos de consultas -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 bg-gradient-info">
+                <h6 class="m-0 font-weight-bold text-white">
+                    <i class="fas fa-question-circle"></i> Ejemplos de Consultas
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="javascript:void(0)" class="list-group-item list-group-item-action" onclick="enviarSugerencia('Analiza las tendencias de ventas')">
+                        <i class="fas fa-arrow-right text-primary mr-2"></i> Analiza las tendencias de ventas
+                    </a>
+                    <a href="javascript:void(0)" class="list-group-item list-group-item-action" onclick="enviarSugerencia('¿Cuáles son los productos más vendidos?')">
+                        <i class="fas fa-arrow-right text-success mr-2"></i> ¿Productos más vendidos?
+                    </a>
+                    <a href="javascript:void(0)" class="list-group-item list-group-item-action" onclick="enviarSugerencia('Dame estrategias para mejorar las ventas')">
+                        <i class="fas fa-arrow-right text-info mr-2"></i> Estrategias de ventas
+                    </a>
+                    <a href="javascript:void(0)" class="list-group-item list-group-item-action" onclick="enviarSugerencia('¿Cómo puedo fidelizar a mis clientes?')">
+                        <i class="fas fa-arrow-right text-warning mr-2"></i> Fidelización de clientes
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info del Asistente -->
+        <div class="card shadow">
+            <div class="card-body text-center">
+                <i class="fas fa-info-circle fa-2x text-info mb-3"></i>
+                <p class="small text-muted mb-0">
+                    Este asistente utiliza <strong>Google Gemini AI</strong> para proporcionar análisis inteligentes y recomendaciones personalizadas para tu negocio.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Generar Descripción -->
+<div class="modal fade" id="modalDescripcion" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="fas fa-edit"></i> Generar Descripción de Producto</h5>
+                <button type="button" class="close text-white" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nombre del Producto</label>
+                    <input type="text" id="input-producto" class="form-control" placeholder="Ej: Laptop HP Pavilion 15">
+                </div>
+                <div class="form-group">
+                    <label>Características</label>
+                    <textarea id="input-caracteristicas" class="form-control" rows="4" placeholder="Ej: Intel Core i7, 16GB RAM, 512GB SSD, Pantalla 15.6 pulgadas"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" onclick="generarDescripcion()">
+                    <i class="fas fa-magic"></i> Generar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal para Confirmar Limpiar Chat -->
+<div class="modal fade" id="modalLimpiarChat" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title"><i class="fas fa-exclamation-triangle"></i> ¿Limpiar conversación?</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <i class="fas fa-trash-alt fa-3x text-warning mb-3"></i>
+                <p class="mb-0">Se eliminarán todos los mensajes de la conversación actual.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+                <button type="button" class="btn btn-danger" onclick="confirmarLimpiarChat()">
+                    <i class="fas fa-trash-alt"></i> Sí, limpiar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal para Sugerir Productos -->
+<div class="modal fade" id="modalSugerencias" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="fas fa-lightbulb"></i> Sugerir Productos Complementarios</h5>
+                <button type="button" class="close text-white" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Categoría de Producto</label>
+                    <input type="text" id="input-categoria" class="form-control" placeholder="Ej: Laptops, Celulares, Accesorios">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-info" onclick="sugerirProductos()">
+                    <i class="fas fa-search"></i> Buscar Sugerencias
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let chatIniciado = false;
+
+        // Enter para enviar
+        document.getElementById('input-mensaje').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                enviarMensaje();
+            }
+        });
+
+        // Enviar mensaje principal
+        async function enviarMensaje() {
+            const input = document.getElementById('input-mensaje');
+            const mensaje = input.value.trim();
+
+            if (!mensaje) {
+                swal('Atención', 'Por favor escribe un mensaje', 'warning');
+                return;
+            }
+
+            iniciarChat();
+            agregarMensaje('user', mensaje);
+            input.value = '';
+
+            const loadingId = mostrarLoading();
+
+            try {
+                const response = await fetch('/IA/Chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mensaje: mensaje })
+                });
+
+                const data = await response.json();
+                ocultarLoading(loadingId);
+
+                if (data.success) {
+                    agregarMensaje('ia', data.respuesta);
+                } else {
+                    agregarMensaje('error', 'Error al procesar la solicitud');
+                }
+            } catch (error) {
+                ocultarLoading(loadingId);
+                agregarMensaje('error', 'Error de conexión. Intenta nuevamente.');
+            }
+        }
+
+        // Enviar sugerencia predefinida
+        function enviarSugerencia(texto) {
+            document.getElementById('input-mensaje').value = texto;
+            enviarMensaje();
+        }
+
+        // Iniciar chat (ocultar bienvenida)
+        function iniciarChat() {
+            if (!chatIniciado) {
+                document.getElementById('welcome-message')?.remove();
+                chatIniciado = true;
+            }
+        }
+
+        // Agregar mensaje al chat
+        function agregarMensaje(tipo, texto) {
+            const container = document.getElementById('chat-messages');
+            const msgId = 'msg-' + Date.now();
+            const hora = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+
+            let html = '';
+
+            if (tipo === 'user') {
+                html = `
+                        <div id="${msgId}" class="d-flex justify-content-end mb-3">
+                            <div class="bg-primary text-white rounded p-3 shadow-sm" style="max-width: 75%;">
+                                <div class="mb-1">
+                                    <i class="fas fa-user"></i>
+                                    <strong>Tú</strong>
+                                    <small class="ml-2 opacity-75">${hora}</small>
+                                </div>
+                                <div>${texto}</div>
+                            </div>
+                        </div>`;
+            } else if (tipo === 'ia') {
+                // Formatear texto con saltos de línea
+                const textoFormateado = texto.replace(/\n/g, '<br>');
+                html = `
+                        <div id="${msgId}" class="d-flex justify-content-start mb-3">
+                            <div class="bg-white rounded p-3 shadow-sm border" style="max-width: 75%;">
+                                <div class="mb-1">
+                                    <i class="fas fa-robot text-primary"></i>
+                                    <strong class="text-primary">Asistente IA</strong>
+                                    <small class="ml-2 text-muted">${hora}</small>
+                                </div>
+                                <div style="white-space: pre-wrap;">${textoFormateado}</div>
+                            </div>
+                        </div>`;
+            } else if (tipo === 'error') {
+                html = `
+                        <div id="${msgId}" class="d-flex justify-content-start mb-3">
+                            <div class="bg-danger text-white rounded p-3 shadow-sm" style="max-width: 75%;">
+                                <div class="mb-1">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <strong>Error</strong>
+                                </div>
+                                <div>${texto}</div>
+                            </div>
+                        </div>`;
+            }
+
+            container.insertAdjacentHTML('beforeend', html);
+            container.scrollTop = container.scrollHeight;
+            return msgId;
+        }
+
+        // Mostrar indicador de carga
+        function mostrarLoading() {
+            const container = document.getElementById('chat-messages');
+            const loadingId = 'loading-' + Date.now();
+
+            const html = `
+                    <div id="${loadingId}" class="d-flex justify-content-start mb-3">
+                        <div class="bg-white rounded p-3 shadow-sm border">
+                            <div class="d-flex align-items-center">
+                                <div class="spinner-border spinner-border-sm text-primary mr-2" role="status"></div>
+                                <span class="text-muted">Pensando...</span>
+                            </div>
+                        </div>
+                    </div>`;
+
+            container.insertAdjacentHTML('beforeend', html);
+            container.scrollTop = container.scrollHeight;
+            return loadingId;
+        }
+
+        function ocultarLoading(loadingId) {
+            document.getElementById(loadingId)?.remove();
+        }
+        // Limpiar chat - VERSIÓN CON MODAL BOOTSTRAP
+        function limpiarChat() {
+            $('#modalLimpiarChat').modal('show');
+        }
+
+        function confirmarLimpiarChat() {
+            $('#modalLimpiarChat').modal('hide');
+
+            chatIniciado = false;
+            document.getElementById('chat-messages').innerHTML =
+                '<div class="text-center py-5" id="welcome-message">' +
+                '<div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">' +
+                '<i class="fas fa-robot fa-2x text-white"></i>' +
+                '</div>' +
+                '<h5 class="text-gray-800">¡Hola! Soy tu asistente de ventas con IA</h5>' +
+                '<p class="text-gray-600 mb-4">Puedo ayudarte a analizar ventas, generar descripciones de productos, sugerir estrategias y mucho más.</p>' +
+                '<div class="row justify-content-center">' +
+                '<div class="col-auto">' +
+                '<button class="btn btn-outline-primary m-1" onclick="enviarSugerencia(\'¿Cómo van las ventas de este mes?\')">' +
+                '<i class="fas fa-chart-line"></i> ¿Cómo van las ventas?' +
+                '</button>' +
+                '</div>' +
+                '<div class="col-auto">' +
+                '<button class="btn btn-outline-success m-1" onclick="enviarSugerencia(\'Dame recomendaciones para aumentar las ventas\')">' +
+                '<i class="fas fa-lightbulb"></i> Recomendaciones' +
+                '</button>' +
+                '</div>' +
+                '<div class="col-auto">' +
+                '<button class="btn btn-outline-info m-1" onclick="enviarSugerencia(\'¿Qué productos debería promocionar?\')">' +
+                '<i class="fas fa-tags"></i> Productos a promocionar' +
+                '</button>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+
+            swal('¡Listo!', 'Conversación limpiada', 'success');
+        }
+        // Analizar ventas del mes
+        async function analizarVentasMes() {
+            iniciarChat();
+            agregarMensaje('user', 'Analizar ventas del mes actual');
+
+            const loadingId = mostrarLoading();
+
+            const fechaFin = new Date();
+            const fechaInicio = new Date(fechaFin.getFullYear(), fechaFin.getMonth(), 1);
+
+            try {
+                const response = await fetch('/IA/AnalizarVentas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fechaInicio: fechaInicio.toISOString(),
+                        fechaFin: fechaFin.toISOString()
+                    })
+                });
+
+                const data = await response.json();
+                ocultarLoading(loadingId);
+
+                if (data.success) {
+                    agregarMensaje('ia', data.analisis);
+                } else {
+                    agregarMensaje('error', 'Error al analizar ventas');
+                }
+            } catch (error) {
+                ocultarLoading(loadingId);
+                agregarMensaje('error', 'Error de conexión');
+            }
+        }
+
+        // Resumen del dashboard
+        async function resumenDashboard() {
+            iniciarChat();
+            agregarMensaje('user', 'Dame un resumen del dashboard');
+
+            const loadingId = mostrarLoading();
+
+            try {
+                const response = await fetch('/IA/ResumenDashboard', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+                ocultarLoading(loadingId);
+
+                if (data.success) {
+                    agregarMensaje('ia', data.analisis);
+                } else {
+                    agregarMensaje('error', 'Error al obtener resumen');
+                }
+            } catch (error) {
+                ocultarLoading(loadingId);
+                agregarMensaje('error', 'Error de conexión');
+            }
+        }
+
+        // Modal descripción
+        function mostrarModalDescripcion() {
+            $('#modalDescripcion').modal('show');
+        }
+
+        async function generarDescripcion() {
+            const producto = document.getElementById('input-producto').value.trim();
+            const caracteristicas = document.getElementById('input-caracteristicas').value.trim();
+
+            if (!producto) {
+                swal('Atención', 'Ingresa el nombre del producto', 'warning');
+                return;
+            }
+
+            $('#modalDescripcion').modal('hide');
+            iniciarChat();
+            agregarMensaje('user', `Generar descripción para: ${producto}`);
+
+            const loadingId = mostrarLoading();
+
+            try {
+                const response = await fetch('/IA/GenerarDescripcion', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nombreProducto: producto,
+                        caracteristicas: caracteristicas
+                    })
+                });
+
+                const data = await response.json();
+                ocultarLoading(loadingId);
+
+                if (data.success) {
+                    agregarMensaje('ia', data.descripcion);
+                } else {
+                    agregarMensaje('error', 'Error al generar descripción');
+                }
+            } catch (error) {
+                ocultarLoading(loadingId);
+                agregarMensaje('error', 'Error de conexión');
+            }
+
+            // Limpiar modal
+            document.getElementById('input-producto').value = '';
+            document.getElementById('input-caracteristicas').value = '';
+        }
+
+        // Modal sugerencias
+        function mostrarModalSugerencias() {
+            $('#modalSugerencias').modal('show');
+        }
+
+        async function sugerirProductos() {
+            const categoria = document.getElementById('input-categoria').value.trim();
+
+            if (!categoria) {
+                swal('Atención', 'Ingresa una categoría', 'warning');
+                return;
+            }
+
+            $('#modalSugerencias').modal('hide');
+            iniciarChat();
+            agregarMensaje('user', `Sugerir productos complementarios para: ${categoria}`);
+
+            const loadingId = mostrarLoading();
+
+            try {
+                const response = await fetch('/IA/SugerirProductos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ categoria: categoria })
+                });
+
+                const data = await response.json();
+                ocultarLoading(loadingId);
+
+                if (data.success) {
+                    agregarMensaje('ia', data.sugerencias);
+                } else {
+                    agregarMensaje('error', 'Error al generar sugerencias');
+                }
+            } catch (error) {
+                ocultarLoading(loadingId);
+                agregarMensaje('error', 'Error de conexión');
+            }
+
+            document.getElementById('input-categoria').value = '';
+        }
+    </script>
+}

@@ -1,0 +1,790 @@
+﻿@{
+    ViewData["Title"] = "Productos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <link rel="stylesheet" href="~/vendor/datatables/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/responsive.dataTables.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/buttons.dataTables.min.css">
+    <style>
+        .card-header-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-action {
+            transition: transform 0.2s ease;
+        }
+
+            .btn-action:hover {
+                transform: scale(1.1);
+            }
+
+        .table thead th {
+            background-color: #f8f9fc;
+            border-bottom: 2px solid #e3e6f0;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-estado {
+            padding: 6px 10px;
+            font-size: 0.75rem;
+        }
+
+        .modal-header-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .stats-card {
+            border-left: 4px solid;
+            transition: transform 0.2s ease;
+        }
+
+            .stats-card:hover {
+                transform: translateY(-3px);
+            }
+
+        .img-producto-tabla {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #e3e6f0;
+        }
+
+        .img-preview {
+            max-width: 180px;
+            max-height: 180px;
+            border-radius: 10px;
+            border: 3px dashed #dee2e6;
+            padding: 5px;
+            transition: border-color 0.3s;
+        }
+
+            .img-preview:hover {
+                border-color: #667eea;
+            }
+
+        .campo-requerido::after {
+            content: " *";
+            color: #e74a3b;
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+            .input-icon i {
+                position: absolute;
+                left: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #6c757d;
+            }
+
+            .input-icon input {
+                padding-left: 35px;
+            }
+    </style>
+}
+
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="fas fa-boxes text-primary"></i> Gestión de Productos
+    </h1>
+</div>
+
+<!-- Tarjetas de Estadísticas -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card shadow h-100 py-2" style="border-left-color: #4e73df;">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Productos</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalProductos">0</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-boxes fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card shadow h-100 py-2" style="border-left-color: #1cc88a;">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Con Stock</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="productosConStock">0</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card shadow h-100 py-2" style="border-left-color: #f6c23e;">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Stock Bajo</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="productosStockBajo">0</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card shadow h-100 py-2" style="border-left-color: #e74a3b;">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Sin Stock</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="productosSinStock">0</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-times-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de Productos -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3 card-header-custom d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-white">
+            <i class="fas fa-list"></i> Lista de Productos
+        </h6>
+        <button class="btn btn-light btn-sm" id="btnNuevo">
+            <i class="fas fa-plus-circle"></i> Nuevo Producto
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="tbdata" cellspacing="0" style="width:100%">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width: 50px;">#</th>
+                        <th class="text-center" style="width: 70px;">Imagen</th>
+                        <th>Código</th>
+                        <th>Marca</th>
+                        <th>Descripción</th>
+                        <th>Categoría</th>
+                        <th class="text-center">Stock</th>
+                        <th class="text-center">Precio</th>
+                        <th class="text-center" style="width: 90px;">Estado</th>
+                        <th class="text-center" style="width: 100px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Producto -->
+<div class="modal fade" id="modalData" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header modal-header-custom">
+                <h5 class="modal-title" id="modalTitle">
+                    <i class="fas fa-box"></i> Nuevo Producto
+                </h5>
+                <button class="close text-white" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="formProducto">
+                    <input type="hidden" value="0" id="txtId">
+                    <div class="row">
+                        <!-- Columna Izquierda - Formulario -->
+                        <div class="col-md-8">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="font-weight-bold campo-requerido">
+                                            <i class="fas fa-barcode text-primary"></i> Código Barra
+                                        </label>
+                                        <input type="text"
+                                               class="form-control"
+                                               id="txtCodigoBarra"
+                                               placeholder="Ej: 7501234567890"
+                                               maxlength="20"
+                                               autocomplete="off">
+                                        <small id="contadorCodigo" class="form-text text-muted">0/20</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="font-weight-bold campo-requerido">
+                                            <i class="fas fa-trademark text-info"></i> Marca
+                                        </label>
+                                        <input type="text"
+                                               class="form-control"
+                                               id="txtMarca"
+                                               placeholder="Ej: Samsung, HP, LG"
+                                               maxlength="50"
+                                               autocomplete="off">
+                                        <small id="contadorMarca" class="form-text text-muted">0/50</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="font-weight-bold campo-requerido">
+                                    <i class="fas fa-align-left text-secondary"></i> Descripción
+                                </label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="txtDescripcion"
+                                       placeholder="Descripción detallada del producto"
+                                       maxlength="100"
+                                       autocomplete="off">
+                                <small id="contadorDescripcion" class="form-text text-muted">0/100</small>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="font-weight-bold campo-requerido">
+                                            <i class="fas fa-tags text-warning"></i> Categoría
+                                        </label>
+                                        <select class="form-control" id="cboCategoria">
+                                            <option value="">-- Seleccionar --</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="font-weight-bold campo-requerido">
+                                            <i class="fas fa-cubes text-success"></i> Stock
+                                        </label>
+                                        <input type="number"
+                                               class="form-control"
+                                               id="txtStock"
+                                               placeholder="0"
+                                               min="0"
+                                               max="99999">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="font-weight-bold campo-requerido">
+                                            <i class="fas fa-dollar-sign text-success"></i> Precio
+                                        </label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text">S/</span>
+                                            </div>
+                                            <input type="text"
+                                                   class="form-control"
+                                                   id="txtPrecio"
+                                                   placeholder="0.00">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="font-weight-bold">
+                                            <i class="fas fa-toggle-on text-primary"></i> Estado
+                                        </label>
+                                        <select class="form-control" id="cboEstado">
+                                            <option value="1">✅ Activo</option>
+                                            <option value="0">❌ Inactivo</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="font-weight-bold">
+                                    <i class="fas fa-image text-info"></i> Imagen del Producto
+                                </label>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" id="txtImagen" accept="image/*">
+                                    <label class="custom-file-label" for="txtImagen" id="lblImagen">Seleccionar imagen...</label>
+                                </div>
+                                <small class="form-text text-muted">Formatos: JPG, PNG, GIF. Máx: 2MB</small>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha - Preview Imagen -->
+                        <div class="col-md-4 text-center">
+                            <label class="font-weight-bold d-block mb-2">Vista Previa</label>
+                            <img id="imgProducto"
+                                 src="https://via.placeholder.com/180x180?text=Sin+Imagen"
+                                 class="img-preview"
+                                 alt="Imagen del producto">
+                            <button type="button" class="btn btn-outline-danger btn-sm mt-2 d-none" id="btnQuitarImagen">
+                                <i class="fas fa-trash"></i> Quitar imagen
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+                <button class="btn btn-primary" type="button" id="btnGuardar">
+                    <i class="fas fa-save"></i> Guardar Producto
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirmar Eliminación -->
+<div class="modal fade" id="modalEliminar" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle"></i> Confirmar
+                </h5>
+                <button class="close text-white" type="button" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
+                <p class="mb-0">¿Está seguro de eliminar este producto?</p>
+                <small class="text-muted">Esta acción no se puede deshacer</small>
+                <input type="hidden" id="txtIdEliminar" value="0">
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button class="btn btn-secondary btn-sm" data-dismiss="modal">
+                    <i class="fas fa-times"></i> No
+                </button>
+                <button class="btn btn-danger btn-sm" id="btnConfirmarEliminar">
+                    <i class="fas fa-trash-alt"></i> Sí, eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.responsive.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.buttons.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/jszip.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/buttons.html5.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/buttons.print.min.js"></script>
+
+    <script>
+        // Variables globales
+        const MODELO_BASE = {
+            idProducto: 0,
+            codigoBarra: "",
+            marca: "",
+            descripcion: "",
+            idCategoria: 0,
+            stock: 0,
+            urlImagen: "",
+            precio: 0,
+            esActivo: 1
+        };
+
+        let tablaData;
+        let filaSeleccionada;
+
+        // Inicializar
+        $(document).ready(function () {
+            // Cargar categorías
+            fetch("/Categoria/Lista")
+                .then(response => response.ok ? response.json() : Promise.reject(response))
+                .then(responseJson => {
+                    if (responseJson.data.length > 0) {
+                        responseJson.data.forEach((item) => {
+                            $("#cboCategoria").append(
+                                $("<option>").val(item.idCategoria).text(item.descripcion)
+                            );
+                        });
+                    }
+                });
+
+            // Configurar DataTable
+            tablaData = $('#tbdata').DataTable({
+                responsive: true,
+                ajax: {
+                    url: '/Producto/Lista',
+                    type: "GET",
+                    datatype: "json",
+                    dataSrc: function (json) {
+                        // Actualizar estadísticas
+                        let conStock = 0, stockBajo = 0, sinStock = 0;
+                        json.data.forEach(item => {
+                            const stock = parseInt(item.stock);
+                            if (stock === 0) sinStock++;
+                            else if (stock <= 10) stockBajo++;
+                            else conStock++;
+                        });
+                        $('#totalProductos').text(json.data.length);
+                        $('#productosConStock').text(conStock);
+                        $('#productosStockBajo').text(stockBajo);
+                        $('#productosSinStock').text(sinStock);
+                        return json.data;
+                    }
+                },
+                columns: [
+                    { data: "idProducto", visible: false, searchable: false },
+                    {
+                        data: "urlImagen",
+                        render: function (data) {
+                            const src = data || 'https://via.placeholder.com/60x60?text=N/A';
+                            return `<img style="height:60px; border-radius:8px;" src="${src}" class="rounded mx-auto d-block" onerror="this.src='https://via.placeholder.com/60x60?text=N/A'"/>`;
+                        }
+                    },
+                    { data: "codigoBarra" },
+                    { data: "marca" },
+                    { data: "descripcion" },
+                    { data: "nombreCategoria" },
+                    {
+                        data: "stock",
+                        render: function (data) {
+                            const stock = parseInt(data);
+                            if (stock === 0) return '<span class="badge badge-danger">0</span>';
+                            if (stock <= 10) return `<span class="badge badge-warning">${stock}</span>`;
+                            return `<span class="badge badge-success">${stock}</span>`;
+                        }
+                    },
+                    {
+                        data: "precio",
+                        render: function (data) {
+                            return `<strong>S/ ${parseFloat(data).toFixed(2)}</strong>`;
+                        }
+                    },
+                    {
+                        data: "esActivo",
+                        render: function (data) {
+                            if (data == 1)
+                                return '<span class="badge badge-success"><i class="fas fa-check"></i> Activo</span>';
+                            else
+                                return '<span class="badge badge-danger"><i class="fas fa-times"></i> Inactivo</span>';
+                        }
+                    },
+                    {
+                        defaultContent: '<button class="btn btn-primary btn-editar btn-sm mr-1" title="Editar"><i class="fas fa-edit"></i></button>' +
+                            '<button class="btn btn-danger btn-eliminar btn-sm" title="Eliminar"><i class="fas fa-trash-alt"></i></button>',
+                        orderable: false,
+                        searchable: false,
+                        width: "100px"
+                    }
+                ],
+                order: [[0, "desc"]],
+                dom: '<"row"<"col-md-6"B><"col-md-6"f>>rt<"row"<"col-md-6"l><"col-md-6"p>>',
+                buttons: [
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="fas fa-file-excel"></i> Excel',
+                        className: 'btn btn-success btn-sm',
+                        title: '',
+                        filename: 'Reporte Productos',
+                        exportOptions: { columns: [2, 3, 4, 5, 6, 7] }
+                    },
+                    {
+                        extend: 'print',
+                        text: '<i class="fas fa-print"></i> Imprimir',
+                        className: 'btn btn-secondary btn-sm',
+                        exportOptions: { columns: [2, 3, 4, 5, 6, 7] }
+                    },
+                    'pageLength'
+                ],
+                language: {
+                    url: "https://cdn.datatables.net/plug-ins/1.11.5/i18n/es-ES.json"
+                }
+            });
+
+            // ===== EVENTOS =====
+            $('#btnNuevo').on('click', function () {
+                mostrarModal();
+            });
+
+            $('#btnGuardar').on('click', guardarProducto);
+
+            // Editar producto
+            $('#tbdata tbody').on('click', '.btn-editar', function () {
+                if ($(this).closest('tr').hasClass('child')) {
+                    filaSeleccionada = $(this).closest('tr').prev();
+                } else {
+                    filaSeleccionada = $(this).closest('tr');
+                }
+                const data = tablaData.row(filaSeleccionada).data();
+                mostrarModal(data);
+            });
+
+            // Eliminar producto
+            $('#tbdata tbody').on('click', '.btn-eliminar', function () {
+                let fila;
+                if ($(this).closest('tr').hasClass('child')) {
+                    fila = $(this).closest('tr').prev();
+                } else {
+                    fila = $(this).closest('tr');
+                }
+                const data = tablaData.row(fila).data();
+
+                swal({
+                    title: "¿Está seguro?",
+                    text: `Eliminar el producto "${data.descripcion}"`,
+                    icon: "warning",
+                    buttons: ["Cancelar", "Sí, eliminar"],
+                    dangerMode: true
+                }).then((willDelete) => {
+                    if (willDelete) {
+                        $.LoadingOverlay("show");
+
+                        fetch(`/Producto/Eliminar?IdProducto=${data.idProducto}`, {
+                            method: "DELETE"
+                        })
+                            .then(response => response.ok ? response.json() : Promise.reject(response))
+                            .then(responseJson => {
+                                $.LoadingOverlay("hide");
+                                if (responseJson.estado) {
+                                    tablaData.row(fila).remove().draw();
+                                    swal("¡Listo!", "El producto fue eliminado", "success");
+                                } else {
+                                    swal("Error", responseJson.mensaje, "error");
+                                }
+                            })
+                            .catch(() => {
+                                $.LoadingOverlay("hide");
+                                swal("Error", "Ocurrió un error al eliminar", "error");
+                            });
+                    }
+                });
+            });
+
+            // ===== VALIDACIONES EN TIEMPO REAL =====
+
+            // Código de barra: solo números
+            $('#txtCodigoBarra').on('keypress', function (e) {
+                const charCode = e.which || e.keyCode;
+                if (charCode < 48 || charCode > 57) {
+                    e.preventDefault();
+                    mostrarAlertaUnica(this, 'Solo números', 'El código de barra solo acepta números');
+                    return false;
+                }
+            });
+
+            $('#txtCodigoBarra').on('input', function () {
+                if (this.value.length > 20) this.value = this.value.substring(0, 20);
+                $('#contadorCodigo').text(this.value.length + '/20');
+            });
+
+            // Marca: solo letras y espacios
+            $('#txtMarca').on('keypress', function (e) {
+                const char = String.fromCharCode(e.which || e.keyCode);
+                const regex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]$/;
+                if (!regex.test(char)) {
+                    e.preventDefault();
+                    mostrarAlertaUnica(this, 'Solo letras', 'La marca solo acepta letras');
+                    return false;
+                }
+            });
+
+            $('#txtMarca').on('input', function () {
+                if (this.value.length > 50) this.value = this.value.substring(0, 50);
+                $('#contadorMarca').text(this.value.length + '/50');
+            });
+
+            // Descripción
+            $('#txtDescripcion').on('input', function () {
+                if (this.value.length > 100) this.value = this.value.substring(0, 100);
+                $('#contadorDescripcion').text(this.value.length + '/100');
+            });
+
+            // Stock: solo números
+            $('#txtStock').on('keypress', function (e) {
+                const charCode = e.which || e.keyCode;
+                if (charCode < 48 || charCode > 57) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+
+            // Precio: números y punto decimal
+            $('#txtPrecio').on('keypress', function (e) {
+                const charCode = e.which || e.keyCode;
+                const valor = this.value;
+                if (charCode >= 48 && charCode <= 57) return true;
+                if (charCode === 46 && valor.indexOf('.') === -1) return true;
+                e.preventDefault();
+                return false;
+            });
+
+            // Preview imagen
+            $('#txtImagen').on('change', function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (file.size > 2 * 1024 * 1024) {
+                        swal('Imagen muy grande', 'El tamaño máximo es 2MB', 'warning');
+                        this.value = '';
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        $('#imgProducto').attr('src', e.target.result);
+                        $('#btnQuitarImagen').removeClass('d-none');
+                    };
+                    reader.readAsDataURL(file);
+                    $('#lblImagen').text(file.name);
+                }
+            });
+
+            $('#btnQuitarImagen').on('click', function () {
+                $('#imgProducto').attr('src', 'https://via.placeholder.com/180x180?text=Sin+Imagen');
+                $('#txtImagen').val('');
+                $('#lblImagen').text('Seleccionar imagen...');
+                $(this).addClass('d-none');
+            });
+
+            // Limpiar espacios
+            $('#txtCodigoBarra, #txtMarca, #txtDescripcion').on('blur', function () {
+                this.value = this.value.trim().replace(/\s+/g, ' ');
+            });
+        });
+
+        // Mostrar alerta única
+        function mostrarAlertaUnica(input, titulo, mensaje) {
+            if (!$(input).data('mostrandoError')) {
+                $(input).data('mostrandoError', true);
+                $(input).addClass('is-invalid');
+                swal(titulo, mensaje, 'warning');
+                setTimeout(() => {
+                    $(input).data('mostrandoError', false);
+                    $(input).removeClass('is-invalid');
+                }, 2000);
+            }
+        }
+
+        // Mostrar modal
+        function mostrarModal(modelo = MODELO_BASE) {
+            $('#modalTitle').html(modelo.idProducto === 0
+                ? '<i class="fas fa-box"></i> Nuevo Producto'
+                : '<i class="fas fa-edit"></i> Editar Producto');
+
+            $('#txtId').val(modelo.idProducto);
+            $('#txtCodigoBarra').val(modelo.codigoBarra).removeClass('is-valid is-invalid');
+            $('#txtMarca').val(modelo.marca).removeClass('is-valid is-invalid');
+            $('#txtDescripcion').val(modelo.descripcion).removeClass('is-valid is-invalid');
+            $('#cboCategoria').val(modelo.idCategoria == 0 ? $('#cboCategoria option:first').val() : modelo.idCategoria);
+            $('#txtStock').val(modelo.stock).removeClass('is-valid is-invalid');
+            $('#txtPrecio').val(modelo.precio).removeClass('is-valid is-invalid');
+            $('#cboEstado').val(modelo.esActivo);
+            $('#txtImagen').val('');
+            $('#lblImagen').text('Seleccionar imagen...');
+
+            if (modelo.urlImagen) {
+                $('#imgProducto').attr('src', modelo.urlImagen);
+                $('#btnQuitarImagen').removeClass('d-none');
+            } else {
+                $('#imgProducto').attr('src', 'https://via.placeholder.com/180x180?text=Sin+Imagen');
+                $('#btnQuitarImagen').addClass('d-none');
+            }
+
+            // Actualizar contadores
+            $('#contadorCodigo').text((modelo.codigoBarra || '').length + '/20');
+            $('#contadorMarca').text((modelo.marca || '').length + '/50');
+            $('#contadorDescripcion').text((modelo.descripcion || '').length + '/100');
+
+            $('#modalData').modal('show');
+            setTimeout(() => $('#txtCodigoBarra').focus(), 500);
+        }
+
+        // Guardar producto - USANDO FORMDATA COMO TU CÓDIGO ORIGINAL
+        function guardarProducto() {
+            // Validar campos requeridos
+            const campos = [
+                { id: '#txtCodigoBarra', nombre: 'Código Barra' },
+                { id: '#txtMarca', nombre: 'Marca' },
+                { id: '#txtDescripcion', nombre: 'Descripción' },
+                { id: '#txtStock', nombre: 'Stock' },
+                { id: '#txtPrecio', nombre: 'Precio' }
+            ];
+
+            for (const campo of campos) {
+                if ($(campo.id).val().trim() === '') {
+                    $(campo.id).addClass('is-invalid').focus();
+                    swal('Campo requerido', `Debe completar el campo: ${campo.nombre}`, 'warning');
+                    return;
+                }
+            }
+
+            // Crear modelo
+            const modelo = structuredClone(MODELO_BASE);
+            modelo.idProducto = parseInt($('#txtId').val());
+            modelo.codigoBarra = $('#txtCodigoBarra').val().trim();
+            modelo.marca = $('#txtMarca').val().trim();
+            modelo.descripcion = $('#txtDescripcion').val().trim();
+            modelo.idCategoria = $('#cboCategoria').val();
+            modelo.stock = $('#txtStock').val();
+            modelo.precio = $('#txtPrecio').val();
+            modelo.esActivo = $('#cboEstado').val();
+
+            // Crear FormData (IGUAL QUE TU CÓDIGO ORIGINAL)
+            const inputFoto = document.getElementById('txtImagen');
+            const formData = new FormData();
+            formData.append('imagen', inputFoto.files[0]);
+            formData.append('modelo', JSON.stringify(modelo));
+
+            $('#modalData').find('div.modal-content').LoadingOverlay('show');
+
+            const esNuevo = modelo.idProducto === 0;
+            const url = esNuevo ? '/Producto/Crear' : '/Producto/Editar';
+            const method = esNuevo ? 'POST' : 'PUT';
+
+            fetch(url, {
+                method: method,
+                body: formData
+            })
+                .then(response => {
+                    $('#modalData').find('div.modal-content').LoadingOverlay('hide');
+                    return response.ok ? response.json() : Promise.reject(response);
+                })
+                .then(responseJson => {
+                    if (responseJson.estado) {
+                        if (esNuevo) {
+                            tablaData.row.add(responseJson.objeto).draw(false);
+                        } else {
+                            tablaData.row(filaSeleccionada).data(responseJson.objeto).draw(false);
+                            filaSeleccionada = null;
+                        }
+                        $('#modalData').modal('hide');
+                        swal('¡Listo!', esNuevo ? 'El producto fue creado' : 'El producto fue modificado', 'success');
+                    } else {
+                        swal('Error', responseJson.mensaje, 'error');
+                    }
+                })
+                .catch(error => {
+                    $('#modalData').find('div.modal-content').LoadingOverlay('hide');
+                    swal('Error', 'Ocurrió un error al guardar', 'error');
+                });
+        }
+    </script>
+}
